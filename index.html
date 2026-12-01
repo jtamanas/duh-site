@@ -186,11 +186,16 @@ section .in{max-width:var(--max);margin:0 auto}
 .show.next .meta{color:var(--ink)}
 .show .meta strong{font-weight:700;color:var(--ink)}
 .show .blurb{margin-top:.6rem;font-size:.98rem;max-width:60ch;text-wrap:pretty}
+.show .tix{display:flex;flex-direction:column;align-items:center;gap:.45rem}
+.show .promo{font-size:.85rem;font-weight:700;text-align:center;max-width:16ch;line-height:1.25}
 @media (max-width:640px){
   .show{grid-template-columns:auto 1fr;padding:1.2rem 1.2rem}
   .show .date{min-width:4.2rem;padding-right:1rem}
   .show .date .d{font-size:2.6rem}
   .show > .btn{grid-column:1/-1;justify-content:center}
+  .show > .tix{grid-column:1/-1;align-items:stretch}
+  .show .tix .btn{justify-content:center}
+  .show .promo{max-width:none}
 }
 .shows .foot{margin-top:2rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;font-size:.95rem;color:var(--muted)}
 
@@ -581,7 +586,7 @@ if(CONTACT_EMAIL){
           <p class="meta">${s.time?`<strong>${esc(s.time)}</strong>`:''} ${where?`<span>${esc(where)}</span>`:''} ${s.details?`<span>${esc(s.details)}</span>`:''}</p>
           ${s.blurb?`<p class="blurb">${esc(s.blurb)}</p>`:''}
         </div>
-        ${url?`<a class="btn sm${i===0?'':' ghost'}" href="${esc(url)}" target="_blank" rel="noopener">Tickets</a>`:''}
+        ${url?`<div class="tix"><a class="btn sm${i===0?'':' ghost'}" href="${esc(url)}" target="_blank" rel="noopener">Tickets</a>${s.promo?`<p class="promo">${esc(s.promo)}</p>`:''}</div>`:''}
       </li>`;
     }).join('');
     const n = shows[0], nd = new Date(n.date + 'T12:00:00');

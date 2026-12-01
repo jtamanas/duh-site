@@ -1,5 +1,5 @@
 {
-  "_how_to_edit": "One entry per show. date is YYYY-MM-DD. Past dates hide themselves. Set confirmed to false to keep a show off the site. tickets must start with https://",
+  "_how_to_edit": "One entry per show. date is YYYY-MM-DD. Past dates hide themselves. Set confirmed to false to keep a show off the site. tickets must start with https:// promo is an optional line shown under the Tickets button, like \"Promo code ABC: $5 off\".",
   "_example": {
     "date": "2027-01-15",
     "time": "8:00 PM",
@@ -9,7 +9,8 @@
     "details": "1 hr · 18+",
     "blurb": "Your favorite sketch comedy group with the hottest, funniest group of people you've ever known. Once a month, because that's all you can handle… duh.",
     "tickets": "https://example-ticket-page",
-    "confirmed": false
+    "confirmed": false,
+    "promo": ""
   },
   "shows": [
     {
@@ -21,7 +22,8 @@
       "details": "",
       "blurb": "Four-time Sketch Cage Match winners, back in the cage at UCB.",
       "tickets": "https://ucbcomedy.com/show/sketch-cage-match-895298/",
-      "confirmed": true
+      "confirmed": true,
+      "promo": "Promo code SCMNYdec: $5 off"
     },
     {
       "date": "2026-12-16",

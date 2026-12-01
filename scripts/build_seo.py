@@ -163,6 +163,7 @@ def show_page(s, sid):
 .show-page .facts{{list-style:none;font-weight:700;margin:0 0 1.2rem;display:grid;gap:.3rem}}
 .show-page .blurb{{font-size:1.15rem;max-width:60ch;margin-bottom:1.8rem}}
 .show-page .actions{{display:flex;flex-wrap:wrap;gap:1rem}}
+.show-page .promo{{margin-top:.9rem;font-weight:700}}
 .show-page .past{{background:var(--pink-bg);border:3px solid var(--ink);padding:.6rem .9rem;font-weight:700;margin-bottom:1.2rem}}
 </style>
 <script type="application/ld+json">
@@ -198,6 +199,7 @@ def show_page(s, sid):
     {f'<a class="btn" id="tix" href="{E(tickets)}" target="_blank" rel="noopener">Get tickets</a>' if tickets else ''}
     <a class="btn ghost" href="/#list">Hear about shows first</a>
   </div>
+  {f'<p class="promo" id="promo">{E(s["promo"])}</p>' if tickets and s.get('promo') else ''}
 </main>
 
 <footer>
@@ -210,7 +212,7 @@ def show_page(s, sid):
 <script>
 (function(){{
   var today = new Intl.DateTimeFormat('en-CA',{{timeZone:'America/New_York'}}).format(new Date());
-  if('{s['date']}' < today){{ document.getElementById('past').hidden = false; var t = document.getElementById('tix'); if(t) t.hidden = true; }}
+  if('{s['date']}' < today){{ document.getElementById('past').hidden = false; var t = document.getElementById('tix'); if(t) t.hidden = true; var p = document.getElementById('promo'); if(p) p.hidden = true; }}
 }})();
 </script>
 </body>
