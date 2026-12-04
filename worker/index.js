@@ -82,9 +82,10 @@ async function visitorHash(request) {
 async function flyerScan(request, env, ctx, url, code) {
   const known = knownCode(code);
   const dest = destination(url);
-  if (known && request.method === "GET" && !url.searchParams.has("nocount") && !isBot(request)) {
+  if (known && request.method === "GET" && !url.searchParams.has("nocount")) {
     const scan = {
       code,
+      bot: isBot(request) ? 1 : 0,
       ts: Date.now(),
       visitor: await visitorHash(request),
       country: (request.cf && request.cf.country) || "",
@@ -161,12 +162,13 @@ export class FlyerScans extends DurableObject {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       code TEXT NOT NULL, ts INTEGER NOT NULL, visitor TEXT, country TEXT, region TEXT, dest TEXT)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS scans_code ON scans(code)`);
+    try { this.sql.exec(`ALTER TABLE scans ADD COLUMN bot INTEGER NOT NULL DEFAULT 0`); } catch (e) { /* already there */ }
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spots (code TEXT PRIMARY KEY, spot TEXT, updated INTEGER)`);
   }
 
   record(s) {
-    this.sql.exec(`INSERT INTO scans (code, ts, visitor, country, region, dest) VALUES (?, ?, ?, ?, ?, ?)`,
-      s.code, s.ts, s.visitor, s.country, s.region, s.dest);
+    this.sql.exec(`INSERT INTO scans (code, ts, visitor, country, region, dest, bot) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      s.code, s.ts, s.visitor, s.country, s.region, s.dest, s.bot);
     return true;
   }
 
@@ -178,11 +180,12 @@ export class FlyerScans extends DurableObject {
 
   stats() {
     const perCode = this.sql.exec(`SELECT code, COUNT(*) AS scans, COUNT(DISTINCT visitor) AS people,
-      MIN(ts) AS first, MAX(ts) AS last FROM scans GROUP BY code`).toArray();
-    const recent = this.sql.exec(`SELECT code, ts, country, region FROM scans ORDER BY ts DESC LIMIT 50`).toArray();
-    const daily = this.sql.exec(`SELECT code, ts FROM scans WHERE ts > ? ORDER BY ts`, Date.now() - 60 * 864e5).toArray();
+      MIN(ts) AS first, MAX(ts) AS last FROM scans WHERE bot = 0 GROUP BY code`).toArray();
+    const recent = this.sql.exec(`SELECT code, ts, country, region FROM scans WHERE bot = 0 ORDER BY ts DESC LIMIT 50`).toArray();
+    const daily = this.sql.exec(`SELECT code, ts FROM scans WHERE bot = 0 AND ts > ? ORDER BY ts`, Date.now() - 60 * 864e5).toArray();
+    const ignored = this.sql.exec(`SELECT COUNT(*) AS n, MAX(ts) AS last FROM scans WHERE bot = 1`).one();
     const spots = Object.fromEntries(this.sql.exec(`SELECT code, spot FROM spots`).toArray().map((r) => [r.code, r.spot]));
-    return { perCode, recent, daily, spots, now: Date.now() };
+    return { perCode, recent, daily, spots, ignored, now: Date.now() };
   }
 }
 
@@ -217,7 +220,7 @@ button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--li
 <h2>Every flyer</h2><p class="muted" style="margin:0 0 6px">Type where each flyer went; it saves when you leave the box.</p><div class="wrap"><table id="codes"></table></div>
 <h2>By day</h2><div class="wrap"><table id="days"></table></div>
 <h2>Latest scans</h2><div class="wrap"><table id="recent"></table></div>
-<p class="muted" style="margin-top:28px">A scan is one phone opening a flyer link. People = different phones per day. Link previews and bots aren't counted. <button id="reload">Refresh</button></p>
+<p class="muted" style="margin-top:28px">A scan is one phone opening a flyer link. People = different phones per day. Link previews and bots aren't counted<span id="ign"></span>. <button id="reload">Refresh</button></p>
 </main>
 <script>
 const key = location.pathname.split('/').filter(Boolean)[1];
@@ -290,6 +293,7 @@ function render(){
   rows += rec.length ? rec.map(s=>'<tr><td>'+esc(fmt(s.ts))+'</td><td>'+esc(s.code)+'</td><td>'+esc(spotOf(s.code))+'</td><td class="muted">'+esc([s.region,s.country].filter(Boolean).join(', '))+'</td></tr>').join('')
     : '<tr><td colspan="4" class="muted">No scans yet.</td></tr>';
   document.getElementById('recent').innerHTML = rows;
+  document.getElementById('ign').textContent = D.ignored && D.ignored.n ? ' (' + D.ignored.n + ' ignored so far)' : '';
 }
 document.getElementById('reload').onclick = load;
 load();
