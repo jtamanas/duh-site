@@ -55,3 +55,12 @@ It writes (never hand-edit these):
 Optional `shows.json` fields it uses: `city` (default New York; use Brooklyn for Brooklyn venues), `zip`, `price` (lowest ticket price in USD, e.g. "18.76"), `organizer` (`{"name": "...", "url": "https://..."}`), `image` (a site path like `/assets/x.jpg`), `slug`.
 
 `robots.txt` points to the sitemap. `404.html` makes unknown addresses return a real "not found" (without it, Cloudflare Pages serves the homepage for every address).
+
+## Flyer QR links and scan counts
+
+Each printed flyer has its own short link, `duhsketchcomedy.com/f/<code>` (A1–A10 = "YOUR ANONYMOUS THIRD SPACE", B1–B10 = "DUH SKETCH COMEDY"). A scan is counted, then the phone goes straight to the ticket page of the next upcoming show in `shows.json` (the homepage when there's none). Link previews, bots and prefetches aren't counted; `?nocount` on a link skips counting (for testing). `/f/TEST` is a counted test link that isn't a flyer.
+
+- Settings: `flyers.json` (design text, how many per design, where scans go, optional spot notes). Raising `per_design` is the one-line change to add flyers; then run `python3 scripts/make_flyers.py out.docx` for the Word file.
+- Code: `worker/index.js` (a Cloudflare Worker in front of the static site; config in `wrangler.jsonc`). Scans are stored in a Durable Object: code, time, rough region, and a daily-rotating hash for telling repeat scans apart. No IP addresses.
+- Stats: a private page at `/stats/<key>`. The key isn't in this repo (only its SHA-256 in `worker/index.js`); the group has it. The page shows totals per design, per spot and per flyer, by day, and the latest scans, and lets you type where each flyer went.
+- `.assetsignore` keeps the Worker code, config and scripts from being served as files.
