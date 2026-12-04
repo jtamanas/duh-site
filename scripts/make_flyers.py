@@ -3,6 +3,7 @@
 One page per flyer: the design's big text, a large QR code for
 https://duhsketchcomedy.com/f/<code>, and the code (A1, B3...) small in the
 top-right corner so each printed flyer can be matched to where it went.
+If flyers.json has a promo, it is printed under the QR code.
 
     python3 scripts/make_flyers.py [output.docx]
 
@@ -36,6 +37,7 @@ def qr_png(url: str) -> io.BytesIO:
 def main(out: Path) -> None:
     cfg = json.loads((ROOT / "flyers.json").read_text())
     designs, per = cfg["designs"], int(cfg["per_design"])
+    promo = (cfg.get("promo") or "").strip()
 
     doc = Document()
     sec = doc.sections[0]
@@ -73,6 +75,15 @@ def main(out: Path) -> None:
             pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
             pic.paragraph_format.space_after = Pt(0)
             pic.add_run().add_picture(qr_png(f"{SITE}/f/{code}"), width=Inches(4.6 if long_text else 5.2))
+
+            if promo:
+                foot = doc.add_paragraph()
+                foot.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                foot.paragraph_format.space_before = Pt(6)
+                foot.paragraph_format.space_after = Pt(0)
+                r = foot.add_run(promo)
+                r.bold = True
+                r.font.size = Pt(24)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     doc.save(out)
