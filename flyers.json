@@ -1,8 +1,8 @@
 {
   "_how_to_edit": "Each flyer gets its own short link: duhsketchcomedy.com/f/<design letter><number>, e.g. /f/A3. per_design is how many numbered flyers each design has: raise it to print more (then run python3 scripts/make_flyers.py for the Word file). spots notes where each flyer went (codes 1-5 of each design: UCB, 6-10: Washington Square Park); a spot typed on the stats page wins, and clearing it there falls back to this. destination is where a scan goes: \"next-show\" sends people to the ticket page of the next upcoming show in shows.json (the homepage when there is none), or put an https:// address. promo is printed under each QR code (leave it empty for none).",
   "designs": {
-    "A": "YOUR ANONYMOUS THIRD SPACE",
-    "B": "DUH SKETCH COMEDY"
+    "A": "VOTE FOR DUH",
+    "B": "VOTE FOR DUH"
   },
   "per_design": 10,
   "destination": "next-show",
