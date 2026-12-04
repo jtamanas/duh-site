@@ -1,5 +1,5 @@
 {
-  "_how_to_edit": "Each flyer gets its own short link: duhsketchcomedy.com/f/<design letter><number>, e.g. /f/A3. per_design is how many numbered flyers each design has: raise it to print more (then run python3 scripts/make_flyers.py for the Word file). spots notes where each flyer went; the stats page can also set them. destination is where a scan goes: \"next-show\" sends people to the ticket page of the next upcoming show in shows.json (the homepage when there is none), or put an https:// address. promo is printed under each QR code (leave it empty for none).",
+  "_how_to_edit": "Each flyer gets its own short link: duhsketchcomedy.com/f/<design letter><number>, e.g. /f/A3. per_design is how many numbered flyers each design has: raise it to print more (then run python3 scripts/make_flyers.py for the Word file). spots notes where each flyer went (codes 1-5 of each design: UCB, 6-10: Washington Square Park); a spot typed on the stats page wins, and clearing it there falls back to this. destination is where a scan goes: \"next-show\" sends people to the ticket page of the next upcoming show in shows.json (the homepage when there is none), or put an https:// address. promo is printed under each QR code (leave it empty for none).",
   "designs": {
     "A": "YOUR ANONYMOUS THIRD SPACE",
     "B": "DUH SKETCH COMEDY"
@@ -7,5 +7,26 @@
   "per_design": 10,
   "destination": "next-show",
   "promo": "Promo code SCMNYdec: $5 off",
-  "spots": {}
+  "spots": {
+    "A1": "UCB",
+    "A2": "UCB",
+    "A3": "UCB",
+    "A4": "UCB",
+    "A5": "UCB",
+    "A6": "Washington Square Park",
+    "A7": "Washington Square Park",
+    "A8": "Washington Square Park",
+    "A9": "Washington Square Park",
+    "A10": "Washington Square Park",
+    "B1": "UCB",
+    "B2": "UCB",
+    "B3": "UCB",
+    "B4": "UCB",
+    "B5": "UCB",
+    "B6": "Washington Square Park",
+    "B7": "Washington Square Park",
+    "B8": "Washington Square Park",
+    "B9": "Washington Square Park",
+    "B10": "Washington Square Park"
+  }
 }

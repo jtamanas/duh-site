@@ -173,6 +173,8 @@ export class FlyerScans extends DurableObject {
   }
 
   setSpot(code, spot) {
+    // An empty box means "no spot of my own": fall back to the spot in flyers.json.
+    if (!spot) { this.sql.exec(`DELETE FROM spots WHERE code = ?`, code); return true; }
     this.sql.exec(`INSERT INTO spots (code, spot, updated) VALUES (?, ?, ?)
       ON CONFLICT(code) DO UPDATE SET spot = excluded.spot, updated = excluded.updated`, code, spot, Date.now());
     return true;
@@ -184,7 +186,7 @@ export class FlyerScans extends DurableObject {
     const recent = this.sql.exec(`SELECT code, ts, country, region FROM scans WHERE bot = 0 ORDER BY ts DESC LIMIT 50`).toArray();
     const daily = this.sql.exec(`SELECT code, ts FROM scans WHERE bot = 0 AND ts > ? ORDER BY ts`, Date.now() - 60 * 864e5).toArray();
     const ignored = this.sql.exec(`SELECT COUNT(*) AS n, MAX(ts) AS last FROM scans WHERE bot = 1`).one();
-    const spots = Object.fromEntries(this.sql.exec(`SELECT code, spot FROM spots`).toArray().map((r) => [r.code, r.spot]));
+    const spots = Object.fromEntries(this.sql.exec(`SELECT code, spot FROM spots WHERE spot <> ''`).toArray().map((r) => [r.code, r.spot]));
     return { perCode, recent, daily, spots, ignored, now: Date.now() };
   }
 }
@@ -276,7 +278,7 @@ function render(){
     const c = inp.dataset.code, ok = document.getElementById('ok-'+c);
     ok.textContent = 'saving…';
     const r = await fetch('/api/flyers/spot', {method:'POST', headers:{'content-type':'application/json','x-stats-key':key}, body: JSON.stringify({code:c, spot:inp.value})});
-    if(r.ok){ D.spots[c] = inp.value.trim(); ok.textContent = 'saved'; render(); } else ok.textContent = 'not saved';
+    if(r.ok){ const v = inp.value.trim(); if(v) D.spots[c] = v; else delete D.spots[c]; ok.textContent = 'saved'; render(); } else ok.textContent = 'not saved';
   }));
   // days
   const dd = {};
