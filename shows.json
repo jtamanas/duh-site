@@ -1,5 +1,5 @@
 {
-  "_how_to_edit": "One entry per show. date is YYYY-MM-DD. Past dates hide themselves. Set confirmed to false to keep a show off the site. tickets must start with https:// promo is an optional line shown under the Tickets button, like \"Promo code ABC: $5 off\".",
+  "_how_to_edit": "One entry per show. date is YYYY-MM-DD. Past dates hide themselves. Set confirmed to false to keep a show off the site. tickets must start with https:// promo is an optional line shown under the Tickets button, like \"Promo code ABC: $5 off\". unconfirmed is an optional note for a date that isn't locked in yet, like \"Date not confirmed yet\": the show is listed with that note, and search engines aren't told it's a set date.",
   "_example": {
     "date": "2027-01-15",
     "time": "8:00 PM",
@@ -10,7 +10,8 @@
     "blurb": "Your favorite sketch comedy group with the hottest, funniest group of people you've ever known. Once a month, because that's all you can handle… duh.",
     "tickets": "https://example-ticket-page",
     "confirmed": false,
-    "promo": ""
+    "promo": "",
+    "unconfirmed": ""
   },
   "shows": [
     {
@@ -20,7 +21,7 @@
       "venue": "UCB",
       "address": "242 E 14th St",
       "details": "",
-      "blurb": "Four-time Sketch Cage Match winners, back in the cage at UCB.",
+      "blurb": "The night DUH won a fifth Sketch Cage Match at UCB.",
       "tickets": "https://ucbcomedy.com/show/sketch-cage-match-895298/",
       "confirmed": true,
       "promo": "Promo code SCMNYdec: $5 off"
@@ -36,6 +37,20 @@
       "tickets": "https://caveat.nyc/events/sorry-were-here-2026-12-16",
       "confirmed": true,
       "promo": "Promo code duh"
+    },
+    {
+      "date": "2027-01-03",
+      "slug": "2027-01-ucb-cage-match",
+      "time": "Time TBA",
+      "title": "DUH! at Sketch Cage Match",
+      "venue": "UCB",
+      "address": "242 E 14th St",
+      "details": "",
+      "blurb": "Five-time Sketch Cage Match winners, back in the cage at UCB.",
+      "tickets": "",
+      "confirmed": true,
+      "promo": "",
+      "unconfirmed": "Date not confirmed yet. It may move to Sun, Jan 10."
     }
   ]
 }

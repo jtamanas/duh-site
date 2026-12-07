@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DUH Sketch Comedy | Live Comedy Shows in New York City</title>
-<meta name="description" content="DUH is a NYC sketch comedy group and four-time UCB Sketch Cage Match winner. Live comedy shows in Manhattan and Brooklyn. We smell better in person.">
+<meta name="description" content="DUH is a NYC sketch comedy group and five-time UCB Sketch Cage Match winner. Live comedy shows in Manhattan and Brooklyn. We smell better in person.">
 <link rel="canonical" href="https://duhsketchcomedy.com/">
 <meta property="og:site_name" content="DUH">
 <meta property="og:locale" content="en_US">
@@ -186,6 +186,7 @@ section .in{max-width:var(--max);margin:0 auto}
 .show .meta{font-size:.95rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.35rem 1.1rem}
 .show.next .meta{color:var(--ink)}
 .show .meta strong{font-weight:700;color:var(--ink)}
+.show .tbc{display:inline-block;margin:.45rem 0 0;padding:.15rem .55rem;border:2px dashed var(--ink);font-size:.85rem;font-weight:700;color:var(--ink)}
 .show .blurb{margin-top:.6rem;font-size:.98rem;max-width:60ch;text-wrap:pretty}
 .show .tix{display:flex;flex-direction:column;align-items:center;gap:.45rem}
 .show .promo{font-size:.85rem;font-weight:700;text-align:center;max-width:16ch;line-height:1.25}
@@ -322,7 +323,7 @@ footer .word{font-family:var(--display);font-size:1.4rem;color:var(--ink);letter
       "url": "https://duhsketchcomedy.com/",
       "logo": "https://duhsketchcomedy.com/assets/icon-512.png",
       "image": "https://duhsketchcomedy.com/assets/share.jpg",
-      "description": "DUH is a NYC sketch comedy group and four-time UCB Sketch Cage Match winner. Live comedy shows in Manhattan and Brooklyn. We smell better in person.",
+      "description": "DUH is a NYC sketch comedy group and five-time UCB Sketch Cage Match winner. Live comedy shows in Manhattan and Brooklyn. We smell better in person.",
       "genre": "Sketch comedy",
       "areaServed": {
         "@type": "City",
@@ -470,7 +471,7 @@ footer .word{font-family:var(--display);font-size:1.4rem;color:var(--ink);letter
       <h2 class="display">Six people. One thought bubble.</h2>
       <p class="lede" style="margin-top:1rem">DUH is a sketch comedy group in New York City. We write it, we perform it, and we put it on stage all over the city, from UCB in Manhattan to Brooklyn Comedy Collective. What's the worst that could happen?</p>
       <ul class="cred">
-        <li>Four-time UCB Sketch Cage Match winners</li>
+        <li>Five-time UCB Sketch Cage Match winners</li>
         <li>Live shows at Brooklyn Comedy Collective</li>
       </ul>
     </div>
@@ -585,13 +586,14 @@ if(CONTACT_EMAIL){
         <div>
           <h3><a href="/shows/${esc(showId(s))}/">${esc(s.title || 'duh live')}</a></h3>
           <p class="meta">${s.time?`<strong>${esc(s.time)}</strong>`:''} ${where?`<span>${esc(where)}</span>`:''} ${s.details?`<span>${esc(s.details)}</span>`:''}</p>
+          ${s.unconfirmed?`<p class="tbc">${esc(s.unconfirmed)}</p>`:''}
           ${s.blurb?`<p class="blurb">${esc(s.blurb)}</p>`:''}
         </div>
         ${url?`<div class="tix"><a class="btn sm${i===0?'':' ghost'}" href="${esc(url)}" target="_blank" rel="noopener">Tickets</a>${s.promo?`<p class="promo">${esc(s.promo)}</p>`:''}</div>`:''}
       </li>`;
     }).join('');
     const n = shows[0], nd = new Date(n.date + 'T12:00:00');
-    const tk = `Next show: ${nd.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric'})}${n.venue?' at '+n.venue:''}`;
+    const tk = `Next show: ${nd.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric'})}${n.venue?' at '+n.venue:''}${n.unconfirmed?' (date TBC)':''}`;
     document.querySelectorAll('.tk-next').forEach(el => el.textContent = tk);
   }
 

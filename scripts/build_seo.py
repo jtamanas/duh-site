@@ -132,7 +132,8 @@ def show_page(s, sid):
     when = nice_date(s["date"])
     head_title = f"{title}: {nice_date(s['date'], False)}{' at ' + venue if venue else ''} | DUH Sketch Comedy NYC"
     blurb = s.get("blurb") or "Live sketch comedy from DUH in New York City."
-    desc = f"{blurb} {when}{', ' + s['time'] if s.get('time') else ''}{' at ' + venue if venue else ''}, New York City."
+    tbc = (s.get("unconfirmed") or "").strip()
+    desc = f"{blurb} {tbc + ' ' if tbc else ''}{when}{', ' + s['time'] if s.get('time') else ''}{' at ' + venue if venue else ''}, New York City."
     where = " · ".join(x for x in [venue, s.get("address")] if x)
     tickets = s.get("tickets") if str(s.get("tickets", "")).startswith("https://") else ""
     return f"""<!doctype html>
@@ -161,14 +162,13 @@ def show_page(s, sid):
 .show-page{{max-width:760px;margin:0 auto;padding:clamp(2.5rem,6vw,4.5rem) 1.25rem}}
 .show-page h1{{font-size:clamp(2.6rem,7vw,4.6rem);margin:.4rem 0 1rem}}
 .show-page .facts{{list-style:none;font-weight:700;margin:0 0 1.2rem;display:grid;gap:.3rem}}
+.show-page .tbc{{justify-self:start;padding:.15rem .55rem;border:2px dashed currentColor}}
 .show-page .blurb{{font-size:1.15rem;max-width:60ch;margin-bottom:1.8rem}}
 .show-page .actions{{display:flex;flex-wrap:wrap;gap:1rem}}
 .show-page .promo{{margin-top:.9rem;font-weight:700}}
 .show-page .past{{background:var(--pink-bg);border:3px solid var(--ink);padding:.6rem .9rem;font-weight:700;margin-bottom:1.2rem}}
 </style>
-<script type="application/ld+json">
-{jsonld(event_data(s, url))}
-</script>
+{'' if tbc else '<script type="application/ld+json">' + chr(10) + jsonld(event_data(s, url)) + chr(10) + '</script>'}
 </head>
 <body>
 <nav class="nav" aria-label="Primary">
@@ -193,6 +193,7 @@ def show_page(s, sid):
     <li>{E(when)}{' · ' + E(s['time']) if s.get('time') else ''}</li>
     {f'<li>{E(where)}</li>' if where else ''}
     {f'<li>{E(s["details"])}</li>' if s.get('details') else ''}
+    {f'<li class="tbc">{E(tbc)}</li>' if tbc else ''}
   </ul>
   <p class="blurb">{E(blurb)}</p>
   <div class="actions">
