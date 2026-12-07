@@ -53,12 +53,23 @@ function nyToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
 }
 
+// A show counts as over 3 hours after it starts (New York time); same rule as the site.
+function showOver(date, time){
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const today = `${p.year}-${p.month}-${p.day}`;
+  if (date !== today) return date < today;
+  const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/i.exec(time || "");
+  if (!m) return false;
+  const start = (Number(m[1]) % 12 + (m[3].toLowerCase()==="p" ? 12 : 0)) * 60 + Number(m[2] || 0);
+  return Number(p.hour) * 60 + Number(p.minute) > start + 180;
+}
+
 function destination(url) {
   const d = flyers.destination;
   if (typeof d === "string" && d.startsWith("https://")) return { to: d, show: null };
   const today = nyToday();
   const next = (showsFile.shows || [])
-    .filter((s) => s.confirmed !== false && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && s.date >= today)
+    .filter((s) => s.confirmed !== false && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && s.date >= today && !showOver(s.date, s.time))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
   if (next && String(next.tickets || "").startsWith("https://")) return { to: next.tickets, show: `${next.date} ${next.venue || ""}`.trim() };
   return { to: `${url.origin}/`, show: null };

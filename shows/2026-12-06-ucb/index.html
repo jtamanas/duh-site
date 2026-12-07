@@ -111,8 +111,16 @@
 </footer>
 <script>
 (function(){
-  var today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());
-  if('2026-12-06' < today){ document.getElementById('past').hidden = false; var t = document.getElementById('tix'); if(t) t.hidden = true; var p = document.getElementById('promo'); if(p) p.hidden = true; }
+  function showOver(date, time){
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    const today = `${p.year}-${p.month}-${p.day}`;
+    if (date !== today) return date < today;
+    const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/i.exec(time || '');
+    if (!m) return false;
+    const start = (Number(m[1]) % 12 + (m[3].toLowerCase()==='p' ? 12 : 0)) * 60 + Number(m[2] || 0);
+    return Number(p.hour) * 60 + Number(p.minute) > start + 180;
+  }
+  if(showOver('2026-12-06', "7:00 PM")){ document.getElementById('past').hidden = false; var t = document.getElementById('tix'); if(t) t.hidden = true; var p = document.getElementById('promo'); if(p) p.hidden = true; }
 })();
 </script>
 </body>

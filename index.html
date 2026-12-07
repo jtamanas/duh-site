@@ -566,10 +566,20 @@ if(CONTACT_EMAIL){
   const slug = v => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
   const showId = s => s.slug ? slug(s.slug) : s.date + '-' + (slug(s.venue || s.title) || 'show');
   const todayNY = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date()); // YYYY-MM-DD
+  /* A show drops off 3 hours after it starts (New York time), or the next day if it has no time. */
+  function showOver(date, time){
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    const today = `${p.year}-${p.month}-${p.day}`;
+    if (date !== today) return date < today;
+    const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/i.exec(time || '');
+    if (!m) return false;
+    const start = (Number(m[1]) % 12 + (m[3].toLowerCase()==='p' ? 12 : 0)) * 60 + Number(m[2] || 0);
+    return Number(p.hour) * 60 + Number(p.minute) > start + 180;
+  }
 
   function render(data){
     const shows = (data.shows || [])
-      .filter(s => s.confirmed !== false && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && s.date >= todayNY)
+      .filter(s => s.confirmed !== false && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && s.date >= todayNY && !showOver(s.date, s.time))
       .sort((a,b) => (a.date + (a.sort||'')).localeCompare(b.date + (b.sort||'')));
     if(!shows.length){
       list.innerHTML = '<li class="empty">No dates on the board right now. <a href="#list">Join the newsletter</a> and you\'ll hear the second we book one.</li>';
