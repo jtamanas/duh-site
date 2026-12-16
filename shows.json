@@ -39,7 +39,7 @@
       "promo": "Promo code duh"
     },
     {
-      "date": "2027-01-03",
+      "date": "2027-01-10",
       "slug": "2027-01-ucb-cage-match",
       "time": "Time TBA",
       "title": "DUH! at Sketch Cage Match",
@@ -49,8 +49,7 @@
       "blurb": "Five-time Sketch Cage Match winners, back in the cage at UCB.",
       "tickets": "",
       "confirmed": true,
-      "promo": "",
-      "unconfirmed": "Date not confirmed yet. It may move to Sun, Jan 10."
+      "promo": ""
     }
   ]
 }

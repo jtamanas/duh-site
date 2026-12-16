@@ -64,6 +64,12 @@ function showOver(date, time){
   return Number(p.hour) * 60 + Number(p.minute) > start + 180;
 }
 
+/* Same as showId() in index.html and show_id() in scripts/build_seo.py. */
+function slugify(v) {
+  return String(v || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function showId(s) { return s.slug ? slugify(s.slug) : `${s.date}-${slugify(s.venue || s.title) || "show"}`; }
+
 function destination(url) {
   const d = flyers.destination;
   if (typeof d === "string" && d.startsWith("https://")) return { to: d, show: null };
@@ -71,8 +77,11 @@ function destination(url) {
   const next = (showsFile.shows || [])
     .filter((s) => s.confirmed !== false && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && s.date >= today && !showOver(s.date, s.time))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
-  if (next && String(next.tickets || "").startsWith("https://")) return { to: next.tickets, show: `${next.date} ${next.venue || ""}`.trim() };
-  return { to: `${url.origin}/`, show: null };
+  if (!next) return { to: `${url.origin}/`, show: null };
+  const label = `${next.date} ${next.venue || ""}`.trim();
+  if (String(next.tickets || "").startsWith("https://")) return { to: next.tickets, show: label, kind: "tickets" };
+  // No ticket link yet: send people to that show's page on the site instead.
+  return { to: `${url.origin}/shows/${showId(next)}/`, show: label, kind: "page" };
 }
 
 function isBot(request) {
@@ -255,7 +264,7 @@ function render(){
   const people = codes.reduce((a,c)=>a+(by[c]?.people||0),0);
   const used = codes.filter(c=>by[c]).length;
   const dest = D.destinationNow;
-  document.getElementById('sub').innerHTML = 'Scans go to ' + esc(dest.show ? 'tickets for ' + dest.show : dest.to) + '. Updated ' + esc(fmt(D.now)) + '.';
+  document.getElementById('sub').innerHTML = 'Scans go to ' + esc(dest.show ? (dest.kind === 'page' ? 'the show page for ' : 'tickets for ') + dest.show : dest.to) + '. Updated ' + esc(fmt(D.now)) + '.';
   document.getElementById('tiles').innerHTML =
     '<div class="tile"><b>'+total+'</b><span>scans</span></div>' +
     '<div class="tile"><b>'+people+'</b><span>people (per day)</span></div>' +
